@@ -5,7 +5,7 @@ export default async function handler(req, res) {
 
   const token =
     process.env.TELEGRAM_BOT_TOKEN ||
-    '7847437249:AAG73k9mbj_BE42AggOUplvkkr2ux6Ye79k';
+    '7847437249:AAE26YMkXDbfnHEGvki-3dc6n8fvD9OV4TY';
 
   let body = req.body;
   if (typeof body === 'string') {
