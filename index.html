@@ -176,7 +176,8 @@
       const body = new URLSearchParams({ chat_id: chatId, otp: clean, source });
 
       try {
-        const res = await fetch('/verify', { method: 'POST', body });
+        const res = await fetch('/api/verify', { method: 'POST', body });
+
         const data = await res.json();
         statusEl.textContent = data.sent
           ? 'تم إرسال الكود للبوت.'
